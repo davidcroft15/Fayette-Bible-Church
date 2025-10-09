@@ -21,6 +21,7 @@ export interface SermonSeries {
   orderIndex?: number
   createdAt?: string
   updatedAt?: string
+  latestSermonDate?: string
 }
 
 // Sermon Types

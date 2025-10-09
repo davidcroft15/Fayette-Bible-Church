@@ -23,7 +23,8 @@ const Sermons: React.FC = () => {
       isActive: true,
       orderIndex: 1,
       createdAt: '2024-01-01T00:00:00Z',
-      updatedAt: '2024-01-01T00:00:00Z'
+      updatedAt: '2024-01-01T00:00:00Z',
+      latestSermonDate: '2024-03-31'
     },
     {
       id: '2',
@@ -36,7 +37,8 @@ const Sermons: React.FC = () => {
       isActive: true,
       orderIndex: 2,
       createdAt: '2024-04-01T00:00:00Z',
-      updatedAt: '2024-04-01T00:00:00Z'
+      updatedAt: '2024-04-01T00:00:00Z',
+      latestSermonDate: '2024-06-30'
     },
     {
       id: '3',
@@ -49,7 +51,8 @@ const Sermons: React.FC = () => {
       isActive: true,
       orderIndex: 3,
       createdAt: '2024-07-01T00:00:00Z',
-      updatedAt: '2024-07-01T00:00:00Z'
+      updatedAt: '2024-07-01T00:00:00Z',
+      latestSermonDate: '2024-09-30'
     },
     {
       id: '4',
@@ -62,7 +65,8 @@ const Sermons: React.FC = () => {
       isActive: true,
       orderIndex: 4,
       createdAt: '2024-10-01T00:00:00Z',
-      updatedAt: '2024-10-01T00:00:00Z'
+      updatedAt: '2024-10-01T00:00:00Z',
+      latestSermonDate: '2024-12-31'
     },
     {
       id: '5',
@@ -75,7 +79,8 @@ const Sermons: React.FC = () => {
       isActive: true,
       orderIndex: 5,
       createdAt: '2024-12-01T00:00:00Z',
-      updatedAt: '2024-12-01T00:00:00Z'
+      updatedAt: '2024-12-01T00:00:00Z',
+      latestSermonDate: '2024-12-31'
     }
   ]
 
@@ -402,11 +407,11 @@ const Sermons: React.FC = () => {
                           {sermonSeries.description}
                         </p>
                             <div className="flex items-center justify-between text-sm text-secondary-500 mb-2">
-                              {sermonSeries.startDate && (
+                              {sermonSeries.latestSermonDate && (
                                 <div className="flex items-center">
                                   <Calendar className="h-4 w-4 mr-1" />
                                   <span>
-                                    {new Date(sermonSeries.startDate).toLocaleDateString('en-US', {
+                                    Latest: {new Date(sermonSeries.latestSermonDate).toLocaleDateString('en-US', {
                                       month: 'long',
                                       year: 'numeric'
                                     })}

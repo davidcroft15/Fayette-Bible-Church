@@ -10,7 +10,8 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey)
 export const supabaseHelpers = {
   // Sermon Series
   async getSermonSeries() {
-    const { data, error } = await supabase
+    // First, get all active sermon series
+    const { data: seriesData, error: seriesError } = await supabase
       .from('sermon_series')
       .select(`
         id,
@@ -26,24 +27,45 @@ export const supabaseHelpers = {
         updated_at
       `)
       .eq('is_active', true)
-      .order('order_index', { ascending: true })
     
-    if (error) throw error
+    if (seriesError) throw seriesError
     
-    // Map snake_case to camelCase
-    return data?.map((item: any) => ({
-      id: item.id,
-      name: item.name,
-      description: item.description,
-      imageUrl: item.image_url,
-      speaker: item.speaker,
-      startDate: item.start_date,
-      endDate: item.end_date,
-      isActive: item.is_active,
-      orderIndex: item.order_index,
-      createdAt: item.created_at,
-      updatedAt: item.updated_at
-    })) || []
+    // Get the latest sermon date for each series
+    const seriesWithLatestDate = await Promise.all(
+      (seriesData || []).map(async (series: any) => {
+        const { data: latestSermon } = await supabase
+          .from('sermons')
+          .select('date')
+          .eq('series_id', series.id)
+          .order('date', { ascending: false })
+          .limit(1)
+          .single()
+        
+        const latestDate = (latestSermon as any)?.date || series.start_date || series.created_at
+        
+        return {
+          id: series.id,
+          name: series.name,
+          description: series.description,
+          imageUrl: series.image_url,
+          speaker: series.speaker,
+          startDate: series.start_date,
+          endDate: series.end_date,
+          isActive: series.is_active,
+          orderIndex: series.order_index,
+          createdAt: series.created_at,
+          updatedAt: series.updated_at,
+          latestSermonDate: latestDate
+        }
+      })
+    )
+    
+    // Sort by latest sermon date (newest first)
+    return seriesWithLatestDate.sort((a, b) => {
+      const dateA = new Date(a.latestSermonDate).getTime()
+      const dateB = new Date(b.latestSermonDate).getTime()
+      return dateB - dateA // Descending order (newest first)
+    })
   },
 
   async getSermonSeriesById(id: string) {
