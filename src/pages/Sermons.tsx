@@ -402,16 +402,18 @@ const Sermons: React.FC = () => {
                           {sermonSeries.description}
                         </p>
                             <div className="flex items-center justify-between text-sm text-secondary-500 mb-2">
-                              <div className="flex items-center">
-                                <Calendar className="h-4 w-4 mr-1" />
-                                <span>
-                                  {new Date(sermonSeries.startDate).toLocaleDateString('en-US', {
-                                    month: 'long',
-                                    year: 'numeric'
-                                  })}
-                                </span>
-                              </div>
-                              <div className="flex items-center text-primary-600 font-medium">
+                              {sermonSeries.startDate && (
+                                <div className="flex items-center">
+                                  <Calendar className="h-4 w-4 mr-1" />
+                                  <span>
+                                    {new Date(sermonSeries.startDate).toLocaleDateString('en-US', {
+                                      month: 'long',
+                                      year: 'numeric'
+                                    })}
+                                  </span>
+                                </div>
+                              )}
+                              <div className="flex items-center text-primary-600 font-medium ml-auto">
                                 View Series
                                 <ArrowRight className="h-4 w-4 ml-1 group-hover:translate-x-1 transition-transform duration-200" />
                               </div>

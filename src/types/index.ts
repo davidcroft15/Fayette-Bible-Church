@@ -15,12 +15,12 @@ export interface SermonSeries {
   description: string
   imageUrl?: string
   speaker?: string
-  startDate: string
-  endDate: string
-  isActive: boolean
-  orderIndex: number
-  createdAt: string
-  updatedAt: string
+  startDate?: string
+  endDate?: string
+  isActive?: boolean
+  orderIndex?: number
+  createdAt?: string
+  updatedAt?: string
 }
 
 // Sermon Types
@@ -33,7 +33,7 @@ export interface Sermon {
   video_url?: string
   series_id?: string
   series_order?: number
-  series?: SermonSeries
+  series?: SermonSeries | null
   created_at: string
   updated_at: string
 }
