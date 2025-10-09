@@ -17,54 +17,76 @@ const Events: React.FC = () => {
     }
   }
 
-  const events = [
-    {
-      id: '1',
-      title: 'Sunday Morning Service',
-      description: 'Join us for worship, prayer, and fellowship as we gather together to praise God.',
-      date: '2024-01-28',
-      time: '10:00 AM',
-      location: 'Main Sanctuary',
-      category: 'church',
-      imageUrl: 'https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
-      registrationRequired: false
-    },
+  // Function to get the next Sunday's date
+  const getNextSunday = () => {
+    const today = new Date()
+    const dayOfWeek = today.getDay() // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    // If today is Sunday (0), show next Sunday (7 days). Otherwise, calculate days until next Sunday
+    const daysUntilSunday = dayOfWeek === 0 ? 7 : (7 - dayOfWeek)
+    const nextSunday = new Date(today)
+    nextSunday.setDate(today.getDate() + daysUntilSunday)
+    return nextSunday.toISOString().split('T')[0]
+  }
+
+  // ========================================
+  // CUSTOMIZABLE EVENTS SECTION
+  // Update these three events as needed each week
+  // ========================================
+  const customizableEvents = [
     {
       id: '2',
-      title: 'Youth Group Meeting',
-      description: 'A fun and engaging time for teenagers to connect, learn, and grow in their faith.',
-      date: '2024-01-30',
+      title: 'Wednesday Night Bible Study',
+      description: 'Join us for an in-depth study of God\'s Word and fellowship with other believers.',
+      date: '2025-02-12', // UPDATE THIS DATE
       time: '7:00 PM',
-      location: 'Youth Center',
+      location: 'Fellowship Hall',
       category: 'church',
-      imageUrl: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
-      registrationRequired: false
+      imageUrl: 'https://images.unsplash.com/photo-1507692049790-de58290a4334?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+      registrationRequired: false,
+      registrationUrl: ''
     },
     {
       id: '3',
-      title: 'Community Outreach',
-      description: 'Help us serve our community through various outreach activities and volunteer opportunities.',
-      date: '2024-02-03',
-      time: '9:00 AM',
-      location: 'Downtown Fayette',
-      category: 'community',
-      imageUrl: 'https://images.unsplash.com/photo-1559027615-cd4628902d85?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
-      registrationRequired: true,
-      registrationUrl: '#'
+      title: 'Youth Group Meeting',
+      description: 'A fun and engaging time for teenagers to connect, learn, and grow in their faith.',
+      date: '2025-02-14', // UPDATE THIS DATE
+      time: '6:30 PM',
+      location: 'Youth Center',
+      category: 'church',
+      imageUrl: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+      registrationRequired: false,
+      registrationUrl: ''
     },
     {
       id: '4',
-      title: 'School Open House',
-      description: 'Learn about our Christian education program and meet our teachers and staff.',
-      date: '2024-02-10',
-      time: '2:00 PM',
-      location: 'School Building',
-      category: 'school',
-      imageUrl: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
-      registrationRequired: true,
-      registrationUrl: '#'
+      title: 'Community Outreach',
+      description: 'Help us serve our community through various outreach activities and volunteer opportunities.',
+      date: '2025-02-15', // UPDATE THIS DATE
+      time: '9:00 AM',
+      location: 'Downtown Fayette',
+      category: 'community',
+      imageUrl: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+      registrationRequired: false,
+      registrationUrl: ''
     }
   ]
+
+  // Sunday Morning Service - Automatically updates to next Sunday
+  const sundayService = {
+    id: '1',
+    title: 'Sunday Morning Service',
+    description: 'Join us for worship, prayer, and fellowship as we gather together to praise God. Service includes Sunday School at 9:30 AM and Worship at 10:30 AM.',
+    date: getNextSunday(),
+    time: '9:30 AM - 12:00 PM',
+    location: 'Main Sanctuary',
+    category: 'church',
+    imageUrl: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80',
+    registrationRequired: false,
+    registrationUrl: ''
+  }
+
+  // Combine Sunday service with customizable events
+  const events = [sundayService, ...customizableEvents]
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -82,8 +104,17 @@ const Events: React.FC = () => {
   return (
     <div className="pt-16 md:pt-20">
       {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-to-br from-primary-600 to-accent-500 text-white">
-        <div className="container-custom">
+      <section className="relative py-20 text-white overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/40 to-black/70" />
+          <div 
+            className="w-full h-full bg-cover bg-center bg-no-repeat"
+            style={{
+              backgroundImage: "url('https://images.unsplash.com/photo-1511578314322-379afb476865?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')"
+            }}
+          />
+        </div>
+        <div className="container-custom relative z-10">
           <motion.div
             initial="initial"
             animate="animate"

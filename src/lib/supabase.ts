@@ -109,7 +109,27 @@ export const supabaseHelpers = {
       .order('date', { ascending: false })
     
     if (error) throw error
-    return data
+    
+    // Map snake_case to camelCase for consistency
+    return data?.map((item: any) => ({
+      id: item.id,
+      title: item.title,
+      speaker: item.speaker,
+      date: item.date,
+      description: item.description,
+      video_url: item.video_url,
+      series_id: item.series_id,
+      series_order: item.series_order,
+      created_at: item.created_at,
+      updated_at: item.updated_at,
+      series: item.series ? {
+        id: item.series.id,
+        name: item.series.name,
+        description: item.series.description,
+        imageUrl: item.series.image_url, // Convert snake_case to camelCase
+        speaker: item.series.speaker
+      } : null
+    })) || []
   },
 
   async getSermonsBySeries(seriesId: string) {
@@ -138,7 +158,27 @@ export const supabaseHelpers = {
       .order('series_order', { ascending: true })
     
     if (error) throw error
-    return data
+    
+    // Map snake_case to camelCase for consistency
+    return data?.map((item: any) => ({
+      id: item.id,
+      title: item.title,
+      speaker: item.speaker,
+      date: item.date,
+      description: item.description,
+      video_url: item.video_url,
+      series_id: item.series_id,
+      series_order: item.series_order,
+      created_at: item.created_at,
+      updated_at: item.updated_at,
+      series: item.series ? {
+        id: item.series.id,
+        name: item.series.name,
+        description: item.series.description,
+        imageUrl: item.series.image_url, // Convert snake_case to camelCase
+        speaker: item.series.speaker
+      } : null
+    })) || []
   },
 
   async getSermon(id: string) {

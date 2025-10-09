@@ -1,9 +1,17 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Play, Calendar, Users, BookOpen, ArrowRight, Church, School, Heart } from 'lucide-react'
+import { Play, Calendar, Users, BookOpen, ArrowRight, Church, School, Heart, User, Tag, Youtube } from 'lucide-react'
+import { useSermons } from '../hooks/useSupabase'
+import YouTubeEmbed from '../components/YouTubeEmbed'
 
 const Home: React.FC = () => {
+  const { sermons, loading: sermonsLoading } = useSermons()
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null)
+  
+  // Get the 3 latest sermons based on date
+  const latestSermons = sermons?.slice(0, 3) || []
+
   const fadeInUp = {
     initial: { opacity: 0, y: 60 },
     animate: { opacity: 1, y: 0 },
@@ -18,32 +26,6 @@ const Home: React.FC = () => {
     }
   }
 
-  const featuredSermons = [
-    {
-      id: '1',
-      title: 'Walking in Faith',
-      speaker: 'Pastor John Smith',
-      date: '2024-01-07',
-      thumbnailUrl: '/api/placeholder/400/225',
-      duration: '45:30'
-    },
-    {
-      id: '2',
-      title: 'The Power of Hope',
-      speaker: 'Pastor Sarah Johnson',
-      date: '2024-01-14',
-      thumbnailUrl: '/api/placeholder/400/225',
-      duration: '42:15'
-    },
-    {
-      id: '3',
-      title: 'Love in Action',
-      speaker: 'Pastor Mike Davis',
-      date: '2024-01-21',
-      thumbnailUrl: '/api/placeholder/400/225',
-      duration: '38:45'
-    }
-  ]
 
   const upcomingEvents = [
     {
@@ -75,11 +57,11 @@ const Home: React.FC = () => {
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary-900/80 via-primary-800/70 to-secondary-900/80" />
+          <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/40 to-black/70" />
           <div 
             className="w-full h-full bg-cover bg-center bg-no-repeat"
             style={{
-              backgroundImage: "url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80')"
+              backgroundImage: "url('/images/bible-cross-background.jpg')"
             }}
           />
         </div>
@@ -96,15 +78,15 @@ const Home: React.FC = () => {
               variants={fadeInUp}
               className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 text-shadow-lg"
             >
-              Welcome to{' '}
-              <span className="gradient-text bg-gradient-to-r from-accent-400 to-accent-200">
+              <span className="text-white drop-shadow-2xl">Welcome to</span>{' '}
+              <span className="gradient-text bg-gradient-to-r from-yellow-300 via-yellow-200 to-yellow-400 drop-shadow-2xl">
                 Fayette Bible Church
               </span>
             </motion.h1>
             
             <motion.p
               variants={fadeInUp}
-              className="text-xl md:text-2xl mb-8 text-secondary-100 max-w-3xl mx-auto leading-relaxed"
+              className="text-xl md:text-2xl mb-8 text-white max-w-3xl mx-auto leading-relaxed drop-shadow-lg"
             >
               A community of believers growing in faith, hope, and love. 
               Join us as we worship, learn, and serve together.
@@ -207,7 +189,7 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* Featured Sermons */}
+      {/* Latest Sermons */}
       <section className="section-padding bg-secondary-50">
         <div className="container-custom">
           <motion.div
@@ -226,46 +208,125 @@ const Home: React.FC = () => {
               </p>
             </motion.div>
 
-            <motion.div
-              variants={fadeInUp}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-            >
-              {featuredSermons.map((sermon, index) => (
-                <motion.div
-                  key={sermon.id}
-                  variants={fadeInUp}
-                  transition={{ delay: index * 0.1 }}
-                  className="card overflow-hidden group"
-                >
-                  <div className="relative">
-                    <img
-                      src={sermon.thumbnailUrl}
-                      alt={sermon.title}
-                      className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                      <Play className="h-12 w-12 text-white" />
+            {sermonsLoading ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
+                <p className="text-secondary-600">Loading latest sermons...</p>
+              </div>
+            ) : latestSermons.length > 0 ? (
+              <motion.div
+                variants={fadeInUp}
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+              >
+                {latestSermons.map((sermon, index) => (
+                  <motion.div
+                    key={sermon.id}
+                    variants={fadeInUp}
+                    transition={{ delay: index * 0.1 }}
+                    className="card overflow-hidden group"
+                  >
+                    <div className="relative">
+                      {playingVideoId === sermon.id && sermon.video_url ? (
+                        // Show video player when this sermon is playing
+                        <div className="w-full h-48">
+                          <YouTubeEmbed 
+                            videoUrl={sermon.video_url} 
+                            title={sermon.title}
+                            className="w-full h-full"
+                          />
+                        </div>
+                      ) : (
+                        // Show thumbnail with play button
+                        <div className="relative w-full h-48">
+                          <img
+                            src={sermon.series?.imageUrl || '/api/placeholder/400/225'}
+                            alt={sermon.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <button
+                              onClick={() => setPlayingVideoId(sermon.id)}
+                              className="bg-white/20 hover:bg-white/30 rounded-full p-4 transition-colors duration-200"
+                            >
+                              <Play className="h-12 w-12 text-white" />
+                            </button>
+                          </div>
+                          <div className="absolute top-4 left-4 bg-primary-600 text-white px-2 py-1 rounded text-sm font-medium">
+                            {sermon.series?.name || 'Sermon Series'}
+                          </div>
+                          {playingVideoId && playingVideoId !== sermon.id && (
+                            <button
+                              onClick={() => setPlayingVideoId(sermon.id)}
+                              className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200"
+                            >
+                              <Play className="h-8 w-8 text-white" />
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div className="absolute top-4 right-4 bg-black/70 text-white px-2 py-1 rounded text-sm">
-                      {sermon.duration}
+                    <div className="card-body">
+                      <div className="flex items-center mb-2">
+                        <Tag className="h-4 w-4 text-primary-600 mr-2" />
+                        <span className="text-primary-600 font-medium text-sm">
+                          {sermon.series?.name || 'Sermon Series'}
+                        </span>
+                      </div>
+                      <h3 className="text-xl font-semibold mb-2 group-hover:text-primary-600 transition-colors duration-200">
+                        {sermon.title}
+                      </h3>
+                      <p className="text-secondary-600 mb-2 flex items-center">
+                        <User className="h-4 w-4 mr-2" />
+                        {sermon.speaker}
+                      </p>
+                      <p className="text-sm text-secondary-500 flex items-center mb-4">
+                        <Calendar className="h-4 w-4 mr-2" />
+                        {new Date(sermon.date).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </p>
+                      <div className="flex flex-col gap-2">
+                        {sermon.video_url ? (
+                          <>
+                            <button
+                              onClick={() => setPlayingVideoId(playingVideoId === sermon.id ? null : sermon.id)}
+                              className="btn-primary text-sm px-4 py-2 inline-flex items-center justify-center"
+                            >
+                              <Play className="h-4 w-4 mr-2" />
+                              {playingVideoId === sermon.id ? 'Hide Video' : 'Play Video'}
+                            </button>
+                            <a
+                              href={sermon.video_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-outline text-sm px-4 py-2 inline-flex items-center justify-center"
+                            >
+                              <Youtube className="h-4 w-4 mr-2" />
+                              Watch on YouTube
+                            </a>
+                          </>
+                        ) : (
+                          <button className="btn-primary text-sm px-4 py-2 inline-flex items-center justify-center" disabled>
+                            <Play className="h-4 w-4 mr-2" />
+                            Video Coming Soon
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="card-body">
-                    <h3 className="text-xl font-semibold mb-2 group-hover:text-primary-600 transition-colors duration-200">
-                      {sermon.title}
-                    </h3>
-                    <p className="text-secondary-600 mb-2">{sermon.speaker}</p>
-                    <p className="text-sm text-secondary-500">
-                      {new Date(sermon.date).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                      })}
-                    </p>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            ) : (
+              <motion.div
+                variants={fadeInUp}
+                className="text-center py-12"
+              >
+                <p className="text-secondary-600 mb-4">No sermons available at the moment.</p>
+                <p className="text-sm text-secondary-500">Check back soon for our latest messages.</p>
+              </motion.div>
+            )}
 
             <motion.div
               variants={fadeInUp}

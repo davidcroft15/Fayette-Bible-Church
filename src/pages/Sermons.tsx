@@ -1,12 +1,14 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Play, Calendar, User, Tag, ArrowRight, Headphones, Youtube } from 'lucide-react'
 import { useSermonSeries, useSermons } from '../hooks/useSupabase'
+import YouTubeEmbed from '../components/YouTubeEmbed'
 
 const Sermons: React.FC = () => {
   const { series, loading: seriesLoading, error: seriesError } = useSermonSeries()
   const { sermons } = useSermons()
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null)
 
   // Fallback data in case Supabase is not working
   const fallbackSeries = [
@@ -106,8 +108,17 @@ const Sermons: React.FC = () => {
   return (
     <div className="pt-16 md:pt-20">
       {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-to-br from-primary-600 to-accent-500 text-white">
-        <div className="container-custom">
+      <section className="relative py-20 text-white overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/40 to-black/70" />
+          <div 
+            className="w-full h-full bg-cover bg-center bg-no-repeat"
+            style={{
+              backgroundImage: "url('https://images.unsplash.com/photo-1507692049790-de58290a4334?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')"
+            }}
+          />
+        </div>
+        <div className="container-custom relative z-10">
           <motion.div
             initial="initial"
             animate="animate"
@@ -116,13 +127,15 @@ const Sermons: React.FC = () => {
           >
             <motion.h1
               variants={fadeInUp}
-              className="text-5xl md:text-6xl font-bold mb-6"
+              className="text-5xl md:text-6xl font-bold mb-6 text-white drop-shadow-2xl"
+              style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.5)' }}
             >
               Sermons
             </motion.h1>
             <motion.p
               variants={fadeInUp}
-              className="text-xl md:text-2xl text-white/90 leading-relaxed"
+              className="text-xl md:text-2xl text-white leading-relaxed drop-shadow-lg"
+              style={{ textShadow: '1px 1px 3px rgba(0,0,0,0.8)' }}
             >
               Listen to our latest sermon or browse our sermon archive.
             </motion.p>
@@ -153,17 +166,36 @@ const Sermons: React.FC = () => {
               >
                 <div className="card overflow-hidden group">
                   <div className="flex flex-col lg:flex-row">
-                    {/* Thumbnail */}
+                    {/* Video/Thumbnail Section */}
                     <div className="lg:w-1/2">
                       <div className="relative h-64 lg:h-80">
-                        <img
-                          src={latestSermon.series?.imageUrl || '/api/placeholder/600/400'}
-                          alt={latestSermon.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                          <Play className="h-16 w-16 text-white" />
-                        </div>
+                        {playingVideoId === latestSermon.id && latestSermon.video_url ? (
+                          // Show video player when this sermon is playing
+                          <div className="w-full h-full">
+                            <YouTubeEmbed 
+                              videoUrl={latestSermon.video_url} 
+                              title={latestSermon.title}
+                              className="w-full h-full"
+                            />
+                          </div>
+                        ) : (
+                          // Show thumbnail with play button
+                          <div className="relative w-full h-full">
+                            <img
+                              src={latestSermon.series?.imageUrl || '/api/placeholder/600/400'}
+                              alt={latestSermon.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                              <button
+                                onClick={() => setPlayingVideoId(latestSermon.id)}
+                                className="bg-white/20 hover:bg-white/30 rounded-full p-6 transition-colors duration-200"
+                              >
+                                <Play className="h-16 w-16 text-white" />
+                              </button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -203,15 +235,24 @@ const Sermons: React.FC = () => {
 
                       <div className="flex flex-col sm:flex-row gap-3">
                         {latestSermon.video_url ? (
-                          <a
-                            href={latestSermon.video_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-primary text-lg px-6 py-3 inline-flex items-center group"
-                          >
-                            <Play className="h-5 w-5 mr-2" />
-                            Watch on YouTube
-                          </a>
+                          <>
+                            <button
+                              onClick={() => setPlayingVideoId(playingVideoId === latestSermon.id ? null : latestSermon.id)}
+                              className="btn-primary text-lg px-6 py-3 inline-flex items-center group"
+                            >
+                              <Play className="h-5 w-5 mr-2" />
+                              {playingVideoId === latestSermon.id ? 'Hide Video' : 'Play Video'}
+                            </button>
+                            <a
+                              href={latestSermon.video_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn-outline text-lg px-6 py-3 inline-flex items-center group"
+                            >
+                              <Youtube className="h-5 w-5 mr-2" />
+                              Watch on YouTube
+                            </a>
+                          </>
                         ) : (
                           <button className="btn-primary text-lg px-6 py-3 inline-flex items-center group">
                             <Play className="h-5 w-5 mr-2" />
@@ -322,7 +363,8 @@ const Sermons: React.FC = () => {
                 {displaySeries?.map((sermonSeries, index) => {
                   // Use the imageUrl from the database (Supabase Storage)
                   const getImagePath = (sermonSeries: any) => {
-                    return sermonSeries.imageUrl || '/api/placeholder/400/225'
+                    // Use the image_url from the database if available, otherwise fallback
+                    return sermonSeries.imageUrl || sermonSeries.image_url || '/api/placeholder/400/225'
                   }
 
                   return (
@@ -338,10 +380,15 @@ const Sermons: React.FC = () => {
                             src={getImagePath(sermonSeries)}
                             alt={sermonSeries.name}
                             className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                            loading="lazy"
                             onError={(e) => {
-                              e.currentTarget.style.border = '2px solid red'
-                              e.currentTarget.alt = 'Image failed to load'
+                              e.currentTarget.src = '/api/placeholder/400/225'
+                              e.currentTarget.alt = 'Image not available'
                             }}
+                            onLoad={(e) => {
+                              e.currentTarget.style.opacity = '1'
+                            }}
+                            style={{ opacity: 0, transition: 'opacity 0.3s' }}
                           />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                           <ArrowRight className="h-8 w-8 text-white" />

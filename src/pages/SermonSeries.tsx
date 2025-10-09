@@ -1,12 +1,14 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Play, Calendar, Clock, User, Tag, ArrowLeft, Youtube } from 'lucide-react'
 import { useSermonsBySeries } from '../hooks/useSupabase'
+import YouTubeEmbed from '../components/YouTubeEmbed'
 
 const SermonSeries: React.FC = () => {
   const { seriesId } = useParams<{ seriesId: string }>()
   const { sermons, loading, error } = useSermonsBySeries(seriesId || '')
+  const [playingVideoId, setPlayingVideoId] = useState<string | null>(null)
 
   const series = sermons?.[0]?.series // Get series info from the first sermon
 
@@ -168,20 +170,47 @@ const SermonSeries: React.FC = () => {
                     className="card overflow-hidden group"
                   >
                     <div className="flex flex-col md:flex-row">
-                      {/* Thumbnail - Use series image */}
+                      {/* Video/Thumbnail Section */}
                       <div className="md:w-80 flex-shrink-0">
-                        <div className="relative h-48 md:h-full">
-                          <img
-                            src={sermon.series?.imageUrl || '/api/placeholder/400/225'}
-                            alt={sermon.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                            <Play className="h-12 w-12 text-white" />
-                          </div>
-                          <div className="absolute top-4 left-4 bg-primary-600 text-white px-2 py-1 rounded text-sm font-medium">
-                            {sermon.series?.name} #{sermon.series_order || index + 1}
-                          </div>
+                        <div className="relative h-48 md:h-64">
+                          {playingVideoId === sermon.id && sermon.video_url ? (
+                            // Show video player when this sermon is playing
+                            <div className="w-full h-full">
+                              <YouTubeEmbed 
+                                videoUrl={sermon.video_url} 
+                                title={sermon.title}
+                                className="w-full h-full"
+                              />
+                            </div>
+                          ) : (
+                            // Show thumbnail with play button
+                            <div className="relative w-full h-full">
+                              <img
+                                src={sermon.series?.imageUrl || '/api/placeholder/400/225'}
+                                alt={sermon.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <button
+                                  onClick={() => setPlayingVideoId(sermon.id)}
+                                  className="bg-white/20 hover:bg-white/30 rounded-full p-4 transition-colors duration-200"
+                                >
+                                  <Play className="h-12 w-12 text-white" />
+                                </button>
+                              </div>
+                              <div className="absolute top-4 left-4 bg-primary-600 text-white px-2 py-1 rounded text-sm font-medium">
+                                {sermon.series?.name} #{sermon.series_order || index + 1}
+                              </div>
+                              {playingVideoId && playingVideoId !== sermon.id && (
+                                <button
+                                  onClick={() => setPlayingVideoId(sermon.id)}
+                                  className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity duration-200"
+                                >
+                                  <Play className="h-8 w-8 text-white" />
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -223,15 +252,24 @@ const SermonSeries: React.FC = () => {
 
                         <div className="flex flex-col sm:flex-row gap-3">
                           {sermon.video_url ? (
-                            <a
-                              href={sermon.video_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn-primary inline-flex items-center"
-                            >
-                              <Youtube className="h-4 w-4 mr-2" />
-                              Watch on YouTube
-                            </a>
+                            <>
+                              <button
+                                onClick={() => setPlayingVideoId(playingVideoId === sermon.id ? null : sermon.id)}
+                                className="btn-primary inline-flex items-center"
+                              >
+                                <Play className="h-4 w-4 mr-2" />
+                                {playingVideoId === sermon.id ? 'Hide Video' : 'Play Video'}
+                              </button>
+                              <a
+                                href={sermon.video_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn-outline inline-flex items-center"
+                              >
+                                <Youtube className="h-4 w-4 mr-2" />
+                                Watch on YouTube
+                              </a>
+                            </>
                           ) : (
                             <button className="btn-primary inline-flex items-center" disabled>
                               <Play className="h-4 w-4 mr-2" />

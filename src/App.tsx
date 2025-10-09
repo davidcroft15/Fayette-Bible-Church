@@ -15,6 +15,10 @@ import SermonSeries from './pages/SermonSeries.tsx'
 import Events from './pages/Events.tsx'
 import Contact from './pages/Contact.tsx'
 import School from './pages/School.tsx'
+import Ministries from './pages/Ministries.tsx'
+import ChurchMinistry from './pages/Church.tsx'
+import SchoolMinistry from './pages/SchoolMinistry.tsx'
+import YouthChildren from './pages/YouthChildren.tsx'
 
 // Types
 import type { AppProps } from './types/index.ts'
@@ -32,6 +36,10 @@ const App: React.FC<AppProps> = () => {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
+            <Route path="/ministries" element={<Ministries />} />
+            <Route path="/ministries/church" element={<ChurchMinistry />} />
+            <Route path="/ministries/school" element={<SchoolMinistry />} />
+            <Route path="/ministries/youth-children" element={<YouthChildren />} />
             <Route path="/sermons" element={<Sermons />} />
             <Route path="/sermons/series/:seriesId" element={<SermonSeries />} />
             <Route path="/events" element={<Events />} />

@@ -1,16 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { motion } from 'framer-motion'
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle } from 'lucide-react'
+import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 
 const Contact: React.FC = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    subject: '',
-    message: ''
-  })
-  const [isSubmitted, setIsSubmitted] = useState(false)
 
   const fadeInUp = {
     initial: { opacity: 0, y: 60 },
@@ -26,25 +18,9 @@ const Contact: React.FC = () => {
     }
   }
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }))
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Handle form submission here
-    console.log('Form submitted:', formData)
-    setIsSubmitted(true)
-    setTimeout(() => setIsSubmitted(false), 3000)
-  }
-
   const contactInfo = {
-    address: "123 Faith Street, Fayette, AL 35555",
-    phone: "(205) 555-0123",
+    address: "355 McDonough Rd., Fayetteville, GA 30214",
+    phone: "(770) 461-0137",
     email: "info@fayettebiblechurch.org",
     hours: {
       sunday: "9:00 AM - 12:00 PM",
@@ -60,8 +36,17 @@ const Contact: React.FC = () => {
   return (
     <div className="pt-16 md:pt-20">
       {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-to-br from-primary-600 to-accent-500 text-white">
-        <div className="container-custom">
+      <section className="relative py-20 text-white overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/40 to-black/70" />
+          <div 
+            className="w-full h-full bg-cover bg-center bg-no-repeat"
+            style={{
+              backgroundImage: "url('https://images.unsplash.com/photo-1423666639041-f56000c27a9a?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')"
+            }}
+          />
+        </div>
+        <div className="container-custom relative z-10">
           <motion.div
             initial="initial"
             animate="animate"
@@ -70,13 +55,15 @@ const Contact: React.FC = () => {
           >
             <motion.h1
               variants={fadeInUp}
-              className="text-5xl md:text-6xl font-bold mb-6"
+              className="text-5xl md:text-6xl font-bold mb-6 text-white drop-shadow-2xl"
+              style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.5)' }}
             >
               Contact Us
             </motion.h1>
             <motion.p
               variants={fadeInUp}
-              className="text-xl md:text-2xl text-white/90 leading-relaxed"
+              className="text-xl md:text-2xl text-white leading-relaxed drop-shadow-lg"
+              style={{ textShadow: '1px 1px 3px rgba(0,0,0,0.8)' }}
             >
               We'd love to hear from you. Get in touch with us for any questions or to plan your visit.
             </motion.p>
@@ -97,109 +84,19 @@ const Contact: React.FC = () => {
             {/* Contact Form */}
             <motion.div variants={fadeInUp}>
               <h2 className="text-3xl font-bold mb-6">Send us a Message</h2>
-              {isSubmitted ? (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-6 text-center">
-                  <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-green-800 mb-2">Message Sent!</h3>
-                  <p className="text-green-600">Thank you for contacting us. We'll get back to you soon.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-secondary-700 mb-2">
-                        Full Name *
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        required
-                        className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200"
-                        placeholder="Your full name"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-secondary-700 mb-2">
-                        Email Address *
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        required
-                        className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200"
-                        placeholder="your.email@example.com"
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label htmlFor="phone" className="block text-sm font-medium text-secondary-700 mb-2">
-                        Phone Number
-                      </label>
-                      <input
-                        type="tel"
-                        id="phone"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200"
-                        placeholder="(205) 555-0123"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="subject" className="block text-sm font-medium text-secondary-700 mb-2">
-                        Subject *
-                      </label>
-                      <select
-                        id="subject"
-                        name="subject"
-                        value={formData.subject}
-                        onChange={handleInputChange}
-                        required
-                        className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200"
-                      >
-                        <option value="">Select a subject</option>
-                        <option value="general">General Inquiry</option>
-                        <option value="visit">Plan a Visit</option>
-                        <option value="school">School Information</option>
-                        <option value="ministry">Ministry Questions</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-secondary-700 mb-2">
-                      Message *
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      required
-                      rows={6}
-                      className="w-full px-4 py-3 border border-secondary-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors duration-200"
-                      placeholder="Tell us how we can help you..."
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full btn-primary text-lg py-4 inline-flex items-center justify-center group"
-                  >
-                    <Send className="h-5 w-5 mr-2 group-hover:translate-x-1 transition-transform duration-200" />
-                    Send Message
-                  </button>
-                </form>
-              )}
+              <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                <iframe 
+                  src="https://docs.google.com/forms/d/e/1FAIpQLSfMwY7XlSvT52J6lJ9q2euCUoiueopIJPgT6EqS0DYhs9gQ3w/viewform?embedded=true"
+                  width="100%"
+                  height="900"
+                  frameBorder="0"
+                  marginHeight={0}
+                  marginWidth={0}
+                  title="Contact Form"
+                >
+                  Loading…
+                </iframe>
+              </div>
             </motion.div>
 
             {/* Contact Information */}
@@ -251,14 +148,28 @@ const Contact: React.FC = () => {
                 </div>
               </div>
 
-              {/* Map Placeholder */}
+              {/* Interactive Map */}
               <div className="mt-8">
                 <h3 className="text-lg font-semibold mb-4">Find Us</h3>
-                <div className="w-full h-64 bg-secondary-200 rounded-lg flex items-center justify-center">
-                  <div className="text-center">
-                    <MapPin className="h-12 w-12 text-secondary-400 mx-auto mb-2" />
-                    <p className="text-secondary-500">Interactive Map</p>
-                    <p className="text-sm text-secondary-400">123 Faith Street, Fayette, AL 35555</p>
+                <div className="w-full h-64 rounded-lg overflow-hidden shadow-lg">
+                  <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3328.718251370693!2d-84.40359388899784!3d33.45664627327601!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88f4f05748fb6f4f%3A0xcec3d99342648d5e!2s355%20McDonough%20Rd%2C%20Fayetteville%2C%20GA%2030214!5e0!3m2!1sen!2sus!4v1759896312171!5m2!1sen!2sus" 
+                    width="100%" 
+                    height="100%" 
+                    style={{ border: 0 }} 
+                    allowFullScreen 
+                    loading="lazy" 
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="Fayette Bible Church Location"
+                  />
+                </div>
+                <div className="mt-4 p-4 bg-primary-50 rounded-lg">
+                  <div className="flex items-center">
+                    <MapPin className="h-5 w-5 text-primary-600 mr-2" />
+                    <div>
+                      <p className="font-medium text-primary-800">Fayette Bible Church</p>
+                      <p className="text-sm text-primary-600">355 McDonough Rd., Fayetteville, GA 30214</p>
+                    </div>
                   </div>
                 </div>
               </div>

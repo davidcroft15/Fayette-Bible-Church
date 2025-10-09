@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Play, Calendar, Clock, User, Tag, ArrowLeft, Youtube } from 'lucide-react'
 import { useSermonsBySeries } from '../hooks/useSupabase'
+import YouTubeEmbed from '../components/YouTubeEmbed'
 
 const SermonSeries: React.FC = () => {
   const { seriesId } = useParams<{ seriesId: string }>()
@@ -236,13 +237,25 @@ const SermonSeries: React.FC = () => {
                               href={sermon.video_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="btn-primary inline-flex items-center"
+                              className="btn-outline inline-flex items-center"
                             >
                               <Youtube className="h-4 w-4 mr-2" />
                               Watch on YouTube
                             </a>
                           )}
                         </div>
+                        
+                        {/* Embedded Video Player */}
+                        {sermon.video_url && (
+                          <div className="mt-6">
+                            <h4 className="text-lg font-semibold mb-3">Watch Video</h4>
+                            <YouTubeEmbed 
+                              videoUrl={sermon.video_url} 
+                              title={sermon.title}
+                              className="w-full"
+                            />
+                          </div>
+                        )}
                       </div>
                     </div>
                   </motion.div>

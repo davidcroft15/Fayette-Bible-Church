@@ -15,10 +15,9 @@ const Header: React.FC = () => {
       label: 'Ministries', 
       href: '/ministries',
       children: [
-        { label: 'Church', href: '/about' },
-        { label: 'School', href: '/school' },
-        { label: 'Youth', href: '/youth' },
-        { label: 'Children', href: '/children' }
+        { label: 'Church', href: '/ministries/church' },
+        { label: 'School', href: '/ministries/school' },
+        { label: 'Youth & Children', href: '/ministries/youth-children' }
       ]
     },
     { label: 'Sermons', href: '/sermons' },
