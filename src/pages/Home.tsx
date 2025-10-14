@@ -1,9 +1,20 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Play, Calendar, Users, BookOpen, ArrowRight, Church, School, Heart, User, Tag, Youtube } from 'lucide-react'
 import { useSermons } from '../hooks/useSupabase'
 import YouTubeEmbed from '../components/YouTubeEmbed'
+import { supabase } from '../lib/supabase'
+
+// Icon mapping
+const iconMap: Record<string, any> = {
+  Heart,
+  Users,
+  BookOpen,
+  Church,
+  School,
+  ArrowRight
+}
 
 const Home: React.FC = () => {
   const { sermons, loading: sermonsLoading } = useSermons()
@@ -11,6 +22,39 @@ const Home: React.FC = () => {
   
   // Get the 3 latest sermons based on date
   const latestSermons = sermons?.slice(0, 3) || []
+
+  // Home page content state
+  const [hero, setHero] = useState({ main_title: 'Fayette Bible Church', subtitle: 'A community of believers growing in faith, hope, and love.', background_image_url: '/images/bible-cross-background.jpg' })
+  const [mission, setMission] = useState({ section_title: 'Our Mission', mission_text: 'To create a welcoming community where people can grow in their relationship with God.' })
+  const [pillars, setPillars] = useState<any[]>([])
+  const [welcomeCards, setWelcomeCards] = useState<any[]>([])
+  const [cta, setCta] = useState({ title: 'Ready to Join Us?', description: 'We\'d love to welcome you to our church family.', primary_button_text: 'Plan Your Visit', primary_button_url: '/contact', secondary_button_text: 'View Events', secondary_button_url: '/events' })
+
+  useEffect(() => {
+    fetchHomeContent()
+  }, [])
+
+  const fetchHomeContent = async () => {
+    try {
+      // Fetch all home content
+      const [heroData, missionData, pillarsData, cardsData, ctaData] = await Promise.all([
+        supabase.from('home_hero').select('*').eq('is_active', true).single(),
+        supabase.from('home_mission').select('*').eq('is_active', true).single(),
+        supabase.from('home_mission_pillars').select('*').eq('is_active', true).order('order_index'),
+        supabase.from('home_welcome_cards').select('*').eq('is_active', true).order('order_index'),
+        supabase.from('home_cta').select('*').eq('is_active', true).single()
+      ])
+
+      if ((heroData as any).data) setHero((heroData as any).data)
+      if ((missionData as any).data) setMission((missionData as any).data)
+      if ((pillarsData as any).data) setPillars((pillarsData as any).data)
+      if ((cardsData as any).data) setWelcomeCards((cardsData as any).data)
+      if ((ctaData as any).data) setCta((ctaData as any).data)
+    } catch (error) {
+      console.error('Error fetching home content:', error)
+      // Use defaults (already set in state)
+    }
+  }
 
   const fadeInUp = {
     initial: { opacity: 0, y: 60 },
@@ -61,7 +105,7 @@ const Home: React.FC = () => {
           <div 
             className="w-full h-full bg-cover bg-center bg-no-repeat"
             style={{
-              backgroundImage: "url('/images/bible-cross-background.jpg')"
+              backgroundImage: `url('${hero.background_image_url}')`
             }}
           />
         </div>
@@ -80,7 +124,7 @@ const Home: React.FC = () => {
             >
               <span className="text-white drop-shadow-2xl">Welcome to</span>{' '}
               <span className="gradient-text bg-gradient-to-r from-yellow-300 via-yellow-200 to-yellow-400 drop-shadow-2xl">
-                Fayette Bible Church
+                {hero.main_title}
               </span>
             </motion.h1>
             
@@ -88,8 +132,7 @@ const Home: React.FC = () => {
               variants={fadeInUp}
               className="text-xl md:text-2xl mb-8 text-white max-w-3xl mx-auto leading-relaxed drop-shadow-lg"
             >
-              A community of believers growing in faith, hope, and love. 
-              Join us as we worship, learn, and serve together.
+              {hero.subtitle}
             </motion.p>
 
             <motion.div
@@ -150,40 +193,35 @@ const Home: React.FC = () => {
               variants={fadeInUp}
               className="text-4xl md:text-5xl font-bold mb-6"
             >
-              Our Mission
+              {mission.section_title}
             </motion.h2>
             <motion.p
               variants={fadeInUp}
               className="text-xl text-secondary-600 leading-relaxed mb-8"
             >
-              To create a welcoming community where people can grow in their relationship with God, 
-              connect with others, and make a positive impact in our world through faith, hope, and love.
+              {mission.mission_text}
             </motion.p>
             <motion.div
               variants={fadeInUp}
               className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12"
             >
-              <div className="text-center">
-                <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Heart className="h-8 w-8 text-primary-600" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Faith</h3>
-                <p className="text-secondary-600">Growing deeper in our relationship with God</p>
-              </div>
-              <div className="text-center">
-                <div className="w-16 h-16 bg-accent-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="h-8 w-8 text-accent-600" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Community</h3>
-                <p className="text-secondary-600">Building meaningful relationships with others</p>
-              </div>
-              <div className="text-center">
-                <div className="w-16 h-16 bg-secondary-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <BookOpen className="h-8 w-8 text-secondary-600" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Growth</h3>
-                <p className="text-secondary-600">Learning and growing together in Christ</p>
-              </div>
+              {(pillars.length > 0 ? pillars : [
+                { title: 'Faith', description: 'Growing deeper in our relationship with God', icon: 'Heart', color_scheme: 'primary' },
+                { title: 'Community', description: 'Building meaningful relationships with others', icon: 'Users', color_scheme: 'accent' },
+                { title: 'Growth', description: 'Learning and growing together in Christ', icon: 'BookOpen', color_scheme: 'secondary' }
+              ]).map((pillar: any) => {
+                const Icon = iconMap[pillar.icon] || Heart
+                const colorClass = pillar.color_scheme === 'accent' ? 'accent' : pillar.color_scheme === 'secondary' ? 'secondary' : 'primary'
+                return (
+                  <div key={pillar.title} className="text-center">
+                    <div className={`w-16 h-16 bg-${colorClass}-100 rounded-full flex items-center justify-center mx-auto mb-4`}>
+                      <Icon className={`h-8 w-8 text-${colorClass}-600`} />
+                    </div>
+                    <h3 className="text-xl font-semibold mb-2">{pillar.title}</h3>
+                    <p className="text-secondary-600">{pillar.description}</p>
+                  </div>
+                )
+              })}
             </motion.div>
           </motion.div>
         </div>
@@ -547,31 +585,32 @@ const Home: React.FC = () => {
               variants={fadeInUp}
               className="text-4xl md:text-5xl font-bold mb-6"
             >
-              Ready to Join Our Community?
+              {cta.title}
             </motion.h2>
             <motion.p
               variants={fadeInUp}
               className="text-xl mb-8 text-white/90"
             >
-              We'd love to welcome you to our church family. Come as you are and discover 
-              the joy of growing in faith together.
+              {cta.description}
             </motion.p>
             <motion.div
               variants={fadeInUp}
               className="flex flex-col sm:flex-row gap-4 justify-center"
             >
               <Link
-                to="/contact"
+                to={cta.primary_button_url}
                 className="btn-primary bg-white text-primary-600 hover:bg-primary-50 text-lg px-8 py-4"
               >
-                Plan Your Visit
+                {cta.primary_button_text}
               </Link>
-              <Link
-                to="/about"
-                className="btn-outline border-white text-white hover:bg-white hover:text-primary-600 text-lg px-8 py-4"
-              >
-                Learn More
-              </Link>
+              {cta.secondary_button_text && cta.secondary_button_url && (
+                <Link
+                  to={cta.secondary_button_url}
+                  className="btn-outline border-white text-white hover:bg-white hover:text-primary-600 text-lg px-8 py-4"
+                >
+                  {cta.secondary_button_text}
+                </Link>
+              )}
             </motion.div>
           </motion.div>
         </div>

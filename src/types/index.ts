@@ -48,9 +48,15 @@ export interface Event {
   time: string
   location: string
   imageUrl?: string
-  category: 'church' | 'school' | 'community'
+  category: 'church' | 'school' | 'community' | 'worship' | 'special'
   registrationRequired: boolean
   registrationUrl?: string
+  is_active?: boolean
+  is_recurring?: boolean
+  recurrence_pattern?: string
+  recurrence_day_of_week?: number
+  recurrence_day_of_month?: number
+  recurrence_end_date?: string
 }
 
 // School Types
@@ -146,9 +152,15 @@ export interface Database {
           time: string
           location: string
           image_url?: string
-          category: 'church' | 'school' | 'community'
+          category: 'church' | 'school' | 'community' | 'worship' | 'special'
           registration_required: boolean
           registration_url?: string
+          is_active?: boolean
+          is_recurring?: boolean
+          recurrence_pattern?: string
+          recurrence_day_of_week?: number
+          recurrence_day_of_month?: number
+          recurrence_end_date?: string
           created_at: string
           updated_at: string
         }
@@ -160,9 +172,15 @@ export interface Database {
           time: string
           location: string
           image_url?: string
-          category: 'church' | 'school' | 'community'
+          category: 'church' | 'school' | 'community' | 'worship' | 'special'
           registration_required: boolean
           registration_url?: string
+          is_active?: boolean
+          is_recurring?: boolean
+          recurrence_pattern?: string
+          recurrence_day_of_week?: number
+          recurrence_day_of_month?: number
+          recurrence_end_date?: string
           created_at?: string
           updated_at?: string
         }
@@ -174,9 +192,15 @@ export interface Database {
           time?: string
           location?: string
           image_url?: string
-          category?: 'church' | 'school' | 'community'
+          category?: 'church' | 'school' | 'community' | 'worship' | 'special'
           registration_required?: boolean
           registration_url?: string
+          is_active?: boolean
+          is_recurring?: boolean
+          recurrence_pattern?: string
+          recurrence_day_of_week?: number
+          recurrence_day_of_month?: number
+          recurrence_end_date?: string
           created_at?: string
           updated_at?: string
         }

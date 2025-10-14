@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events Debug Tool</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .button:hover { background: #0056b3; }
+        .output { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f1f1f1; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .event-card { border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Events Debug Tool</h1>
+    <p>This tool will help debug the events page issues.</p>
+    
+    <button class="button" onclick="testAllQueries()">Test All Queries</button>
+    <button class="button" onclick="clearOutput()">Clear Output</button>
+    
+    <div id="output" class="output"></div>
+    
+    <script>
+        const supabaseUrl = 'https://drqgspfhpdimzegrkhmo.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRycWdzcGZocGRpbXplZ3JraG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MjAzOTEsImV4cCI6MjA3NTI5NjM5MX0.jqRmlZq-HOFeGGJFxJo_5e_qEPMhVjzjvu5iWCLiWC0'
+        
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+        
+        function log(message, type = 'info') {
+            const output = document.getElementById('output')
+            const timestamp = new Date().toLocaleTimeString()
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : ''
+            output.innerHTML += `<p class="${className}">[${timestamp}] ${message}</p>`
+            output.scrollTop = output.scrollHeight
+        }
+        
+        function clearOutput() {
+            document.getElementById('output').innerHTML = ''
+        }
+        
+        async function testAllQueries() {
+            log('Starting comprehensive events debugging...')
+            
+            // Test 1: Basic events query (no filters)
+            log('=== Test 1: Basic events query (no filters) ===')
+            try {
+                const { data: allEvents, error: allError } = await supabase
+                    .from('events')
+                    .select('*')
+                    .order('date', { ascending: true })
+                
+                if (allError) {
+                    log(`Error: ${allError.message}`, 'error')
+                } else {
+                    log(`Found ${allEvents.length} total events:`, 'success')
+                    allEvents.forEach(event => {
+                        log(`- ${event.title} (${event.date}) - Active: ${event.is_active}`, 'info')
+                    })
+                }
+            } catch (err) {
+                log(`Exception: ${err.message}`, 'error')
+            }
+            
+            // Test 2: Events with is_active filter (what the Events page does)
+            log('=== Test 2: Events with is_active = true filter ===')
+            try {
+                const { data: activeEvents, error: activeError } = await supabase
+                    .from('events')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('date', { ascending: true })
+                
+                if (activeError) {
+                    log(`Error: ${activeError.message}`, 'error')
+                } else {
+                    log(`Found ${activeEvents.length} active events:`, 'success')
+                    activeEvents.forEach(event => {
+                        log(`- ${event.title} (${event.date})`, 'info')
+                    })
+                }
+            } catch (err) {
+                log(`Exception: ${err.message}`, 'error')
+            }
+            
+            // Test 3: Check if is_active column exists
+            log('=== Test 3: Check if is_active column exists ===')
+            try {
+                const { data: testEvents, error: testError } = await supabase
+                    .from('events')
+                    .select('id, title, is_active')
+                    .limit(1)
+                
+                if (testError) {
+                    log(`Error: ${testError.message}`, 'error')
+                    if (testError.message.includes('is_active')) {
+                        log('The is_active column does not exist! This is the problem.', 'error')
+                    }
+                } else {
+                    log('is_active column exists', 'success')
+                    if (testEvents.length > 0) {
+                        log(`Sample event: ${JSON.stringify(testEvents[0], null, 2)}`, 'info')
+                    }
+                }
+            } catch (err) {
+                log(`Exception: ${err.message}`, 'error')
+            }
+            
+            // Test 4: Try without is_active filter but check for null values
+            log('=== Test 4: Events without is_active filter ===')
+            try {
+                const { data: eventsNoFilter, error: noFilterError } = await supabase
+                    .from('events')
+                    .select('*')
+                    .order('date', { ascending: true })
+                
+                if (noFilterError) {
+                    log(`Error: ${noFilterError.message}`, 'error')
+                } else {
+                    log(`Found ${eventsNoFilter.length} events without filter:`, 'success')
+                    eventsNoFilter.forEach(event => {
+                        const activeStatus = event.is_active === null ? 'NULL' : event.is_active
+                        log(`- ${event.title} (${event.date}) - is_active: ${activeStatus}`, 'info')
+                    })
+                }
+            } catch (err) {
+                log(`Exception: ${err.message}`, 'error')
+            }
+            
+            // Test 5: Create a test event if none exist
+            log('=== Test 5: Create test event if needed ===')
+            try {
+                const { data: existingEvents, error: countError } = await supabase
+                    .from('events')
+                    .select('id')
+                    .limit(1)
+                
+                if (countError) {
+                    log(`Error checking existing events: ${countError.message}`, 'error')
+                } else if (existingEvents.length === 0) {
+                    log('No events found, creating a test event...', 'info')
+                    
+                    const tomorrow = new Date()
+                    tomorrow.setDate(tomorrow.getDate() + 1)
+                    
+                    const { error: insertError } = await supabase
+                        .from('events')
+                        .insert([{
+                            title: 'Test Event',
+                            description: 'This is a test event to verify the system is working.',
+                            date: tomorrow.toISOString().split('T')[0],
+                            time: '7:00 PM',
+                            location: 'Main Sanctuary',
+                            category: 'church',
+                            is_active: true
+                        }])
+                    
+                    if (insertError) {
+                        log(`Error creating test event: ${insertError.message}`, 'error')
+                    } else {
+                        log('Test event created successfully!', 'success')
+                    }
+                } else {
+                    log('Events already exist, skipping test event creation', 'info')
+                }
+            } catch (err) {
+                log(`Exception: ${err.message}`, 'error')
+            }
+            
+            log('Debugging complete!', 'success')
+        }
+        
+        // Run tests on page load
+        testAllQueries()
+    </script>
+</body>
+</html>

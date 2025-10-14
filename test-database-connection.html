@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Connection Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>Database Connection Test</h1>
+    <div id="output"></div>
+    
+    <script>
+        const supabaseUrl = 'https://drqgspfhpdimzegrkhmo.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRycWdzcGZocGRpbXplZ3JraG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MjAzOTEsImV4cCI6MjA3NTI5NjM5MX0.jqRmlZq-HOFeGGJFxJo_5e_qEPMhVjzjvu5iWCLiWC0'
+        
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+        
+        async function testConnection() {
+            const output = document.getElementById('output')
+            
+            try {
+                // Test 1: Check if events table exists and get its structure
+                output.innerHTML += '<h2>Test 1: Checking events table structure</h2>'
+                const { data: events, error: eventsError } = await supabase
+                    .from('events')
+                    .select('*')
+                    .limit(1)
+                
+                if (eventsError) {
+                    output.innerHTML += `<p style="color: red;">Error: ${eventsError.message}</p>`
+                } else {
+                    output.innerHTML += `<p style="color: green;">Events table accessible. Found ${events.length} events.</p>`
+                    if (events.length > 0) {
+                        output.innerHTML += `<pre>${JSON.stringify(events[0], null, 2)}</pre>`
+                    }
+                }
+                
+                // Test 2: Check for is_active column
+                output.innerHTML += '<h2>Test 2: Checking for is_active column</h2>'
+                const { data: activeEvents, error: activeError } = await supabase
+                    .from('events')
+                    .select('id, title, is_active')
+                    .limit(5)
+                
+                if (activeError) {
+                    output.innerHTML += `<p style="color: red;">Error checking is_active: ${activeError.message}</p>`
+                } else {
+                    output.innerHTML += `<p style="color: green;">is_active column exists. Sample data:</p>`
+                    output.innerHTML += `<pre>${JSON.stringify(activeEvents, null, 2)}</pre>`
+                }
+                
+                // Test 3: Check for recurring events columns
+                output.innerHTML += '<h2>Test 3: Checking for recurring events columns</h2>'
+                const { data: recurringEvents, error: recurringError } = await supabase
+                    .from('events')
+                    .select('id, title, is_recurring, recurrence_pattern, recurrence_day_of_week')
+                    .limit(5)
+                
+                if (recurringError) {
+                    output.innerHTML += `<p style="color: red;">Error checking recurring columns: ${recurringError.message}</p>`
+                } else {
+                    output.innerHTML += `<p style="color: green;">Recurring columns exist. Sample data:</p>`
+                    output.innerHTML += `<pre>${JSON.stringify(recurringEvents, null, 2)}</pre>`
+                }
+                
+                // Test 4: Try to fetch active events (what the Events page does)
+                output.innerHTML += '<h2>Test 4: Fetching active events (Events page query)</h2>'
+                const { data: activeEventsList, error: activeListError } = await supabase
+                    .from('events')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('date', { ascending: true })
+                
+                if (activeListError) {
+                    output.innerHTML += `<p style="color: red;">Error fetching active events: ${activeListError.message}</p>`
+                } else {
+                    output.innerHTML += `<p style="color: green;">Found ${activeEventsList.length} active events:</p>`
+                    output.innerHTML += `<pre>${JSON.stringify(activeEventsList, null, 2)}</pre>`
+                }
+                
+            } catch (error) {
+                output.innerHTML += `<p style="color: red;">Connection error: ${error.message}</p>`
+            }
+        }
+        
+        // Run the test when page loads
+        testConnection()
+    </script>
+</body>
+</html>

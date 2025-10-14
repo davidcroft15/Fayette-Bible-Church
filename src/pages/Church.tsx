@@ -1,9 +1,76 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Church, Clock, BookOpen, Users, ArrowLeft, MapPin, Phone, Mail } from 'lucide-react'
+import { supabase } from '../lib/supabase'
 
 const ChurchMinistry: React.FC = () => {
+  const [loading, setLoading] = useState(true)
+  const [sundaySchedule, setSundaySchedule] = useState<any[]>([])
+
+  useEffect(() => {
+    fetchSchedule()
+  }, [])
+
+  const fetchSchedule = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('church_schedule')
+        .select('*')
+        .eq('is_active', true)
+        .order('order_index')
+
+      if (error) throw error
+      
+      if (data && data.length > 0) {
+        setSundaySchedule(data)
+      } else {
+        // Fallback data
+        setSundaySchedule([
+          {
+            time: '9:45 AM - 10:30 AM',
+            title: 'Sunday School',
+            description: 'Join us for an in-depth study of God\'s Word before our main service. This is a time for deeper learning and discussion.',
+            current_topic: 'Currently studying: The Book of Revelation',
+            location: 'Main Sanctuary',
+            leader: 'Pastor Steven Brondyke'
+          },
+          {
+            time: '10:45 AM - 12:00 PM',
+            title: 'Sunday Worship Service',
+            description: 'Our main worship service featuring inspiring music, prayer, and a message from God\'s Word.',
+            current_topic: 'Current Series: YHWH - The Name of God',
+            location: 'Main Sanctuary',
+            leader: 'Pastor Steven Brondyke'
+          }
+        ])
+      }
+    } catch (error) {
+      console.error('Error fetching schedule:', error)
+      // Use fallback data on error
+      setSundaySchedule([
+        {
+          time: '9:45 AM - 10:30 AM',
+          title: 'Sunday School',
+          description: 'Join us for an in-depth study of God\'s Word before our main service.',
+          current_topic: 'Currently studying: The Book of Revelation',
+          location: 'Main Sanctuary',
+          leader: 'Pastor Steven Brondyke'
+        },
+        {
+          time: '10:45 AM - 12:00 PM',
+          title: 'Sunday Worship Service',
+          description: 'Our main worship service featuring inspiring music, prayer, and a message from God\'s Word.',
+          current_topic: 'Current Series: YHWH - The Name of God',
+          location: 'Main Sanctuary',
+          leader: 'Pastor Steven Brondyke'
+        }
+      ])
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const fadeInUp = {
     initial: { opacity: 0, y: 60 },
     animate: { opacity: 1, y: 0 },
@@ -17,25 +84,6 @@ const ChurchMinistry: React.FC = () => {
       }
     }
   }
-
-  const sundaySchedule = [
-    {
-      time: '9:45 AM - 10:30 AM',
-      title: 'Sunday School',
-      description: 'Join us for an in-depth study of God\'s Word before our main service. This is a time for deeper learning and discussion.',
-      currentTopic: 'Currently studying: The Book of Revelation',
-      location: 'Main Sanctuary',
-      leader: 'Pastor Steven Brondyke'
-    },
-    {
-      time: '10:45 AM - 12:00 PM',
-      title: 'Sunday Worship Service',
-      description: 'Our main worship service featuring inspiring music, prayer, and a message from God\'s Word.',
-      currentTopic: 'Current Series: YHWH - The Name of God',
-      location: 'Main Sanctuary',
-      leader: 'Pastor Steven Brondyke'
-    }
-  ]
 
   const serviceFeatures = [
     {
@@ -54,6 +102,14 @@ const ChurchMinistry: React.FC = () => {
       description: 'Meaningful worship that honors God and inspires hearts'
     }
   ]
+
+  if (loading) {
+    return (
+      <div className="pt-16 md:pt-20 min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    )
+  }
 
   return (
     <div className="pt-16 md:pt-20">
@@ -156,7 +212,7 @@ const ChurchMinistry: React.FC = () => {
                     
                     <div className="bg-primary-50 p-4 rounded-lg">
                       <p className="text-primary-800 font-medium">
-                        <strong>Current Focus:</strong> {service.currentTopic}
+                        <strong>Current Focus:</strong> {service.current_topic}
                       </p>
                     </div>
                   </div>

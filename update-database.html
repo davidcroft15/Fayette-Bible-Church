@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Update Tool</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        .button:hover { background: #0056b3; }
+        .output { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin: 10px 0; border-radius: 4px; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f1f1f1; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Database Update Tool</h1>
+    <p>This tool will update the database schema to fix the events page issues.</p>
+    
+    <button class="button" onclick="runDatabaseUpdate()">Run Database Update</button>
+    <button class="button" onclick="testConnection()">Test Connection</button>
+    <button class="button" onclick="clearOutput()">Clear Output</button>
+    
+    <div id="output" class="output"></div>
+    
+    <script>
+        const supabaseUrl = 'https://drqgspfhpdimzegrkhmo.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRycWdzcGZocGRpbXplZ3JraG1vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3MjAzOTEsImV4cCI6MjA3NTI5NjM5MX0.jqRmlZq-HOFeGGJFxJo_5e_qEPMhVjzjvu5iWCLiWC0'
+        
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+        
+        function log(message, type = 'info') {
+            const output = document.getElementById('output')
+            const timestamp = new Date().toLocaleTimeString()
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : ''
+            output.innerHTML += `<p class="${className}">[${timestamp}] ${message}</p>`
+            output.scrollTop = output.scrollHeight
+        }
+        
+        function clearOutput() {
+            document.getElementById('output').innerHTML = ''
+        }
+        
+        async function testConnection() {
+            log('Testing database connection...')
+            try {
+                const { data, error } = await supabase
+                    .from('events')
+                    .select('count')
+                    .limit(1)
+                
+                if (error) {
+                    log(`Connection error: ${error.message}`, 'error')
+                } else {
+                    log('Database connection successful!', 'success')
+                }
+            } catch (err) {
+                log(`Connection failed: ${err.message}`, 'error')
+            }
+        }
+        
+        async function runDatabaseUpdate() {
+            log('Starting database update...')
+            
+            try {
+                // Step 1: Add missing columns
+                log('Step 1: Adding missing columns to events table...')
+                const { error: alterError } = await supabase.rpc('exec_sql', {
+                    sql: `
+                        ALTER TABLE events 
+                        ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT true,
+                        ADD COLUMN IF NOT EXISTS is_recurring BOOLEAN DEFAULT false,
+                        ADD COLUMN IF NOT EXISTS recurrence_pattern TEXT,
+                        ADD COLUMN IF NOT EXISTS recurrence_day_of_week INTEGER,
+                        ADD COLUMN IF NOT EXISTS recurrence_day_of_month INTEGER,
+                        ADD COLUMN IF NOT EXISTS recurrence_end_date DATE;
+                    `
+                })
+                
+                if (alterError) {
+                    log(`Error adding columns: ${alterError.message}`, 'error')
+                } else {
+                    log('Columns added successfully!', 'success')
+                }
+                
+                // Step 2: Update existing events to be active
+                log('Step 2: Updating existing events to be active...')
+                const { error: updateError } = await supabase
+                    .from('events')
+                    .update({ is_active: true })
+                    .is('is_active', null)
+                
+                if (updateError) {
+                    log(`Error updating events: ${updateError.message}`, 'error')
+                } else {
+                    log('Events updated to active!', 'success')
+                }
+                
+                // Step 3: Create a sample recurring event
+                log('Step 3: Creating sample recurring Sunday service...')
+                const { data: existingSunday, error: checkError } = await supabase
+                    .from('events')
+                    .select('id')
+                    .ilike('title', '%Sunday%Service%')
+                    .limit(1)
+                
+                if (checkError) {
+                    log(`Error checking for existing Sunday service: ${checkError.message}`, 'error')
+                } else if (existingSunday.length === 0) {
+                    // Create a new Sunday service
+                    const nextSunday = new Date()
+                    nextSunday.setDate(nextSunday.getDate() + (7 - nextSunday.getDay()))
+                    
+                    const { error: insertError } = await supabase
+                        .from('events')
+                        .insert([{
+                            title: 'Sunday Morning Service',
+                            description: 'Join us for worship, prayer, and a message from God\'s Word. All are welcome!',
+                            date: nextSunday.toISOString().split('T')[0],
+                            time: '10:45 AM',
+                            location: 'Main Sanctuary',
+                            category: 'worship',
+                            image_url: 'https://images.unsplash.com/photo-1438232992991-995b7058bbb3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
+                            is_recurring: true,
+                            recurrence_pattern: 'weekly',
+                            recurrence_day_of_week: 0,
+                            is_active: true
+                        }])
+                    
+                    if (insertError) {
+                        log(`Error creating Sunday service: ${insertError.message}`, 'error')
+                    } else {
+                        log('Sunday service created successfully!', 'success')
+                    }
+                } else {
+                    log('Sunday service already exists, updating it...', 'info')
+                    const { error: updateSundayError } = await supabase
+                        .from('events')
+                        .update({
+                            is_recurring: true,
+                            recurrence_pattern: 'weekly',
+                            recurrence_day_of_week: 0,
+                            is_active: true
+                        })
+                        .eq('id', existingSunday[0].id)
+                    
+                    if (updateSundayError) {
+                        log(`Error updating Sunday service: ${updateSundayError.message}`, 'error')
+                    } else {
+                        log('Sunday service updated successfully!', 'success')
+                    }
+                }
+                
+                // Step 4: Verify the results
+                log('Step 4: Verifying results...')
+                const { data: allEvents, error: verifyError } = await supabase
+                    .from('events')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('date', { ascending: true })
+                
+                if (verifyError) {
+                    log(`Error verifying results: ${verifyError.message}`, 'error')
+                } else {
+                    log(`Found ${allEvents.length} active events:`, 'success')
+                    allEvents.forEach(event => {
+                        log(`- ${event.title} (${event.date}) - Recurring: ${event.is_recurring}`, 'info')
+                    })
+                }
+                
+                log('Database update completed!', 'success')
+                
+            } catch (err) {
+                log(`Update failed: ${err.message}`, 'error')
+            }
+        }
+        
+        // Test connection on page load
+        testConnection()
+    </script>
+</body>
+</html>

@@ -26,6 +26,7 @@ export default defineConfig({
   // Define environment variables
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '1.0.0'),
+    'process.env': {},
   },
   // Configure dev server
   server: {
