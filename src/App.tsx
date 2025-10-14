@@ -21,20 +21,20 @@ import ChurchMinistry from './pages/Church.tsx'
 import SchoolMinistry from './pages/SchoolMinistry.tsx'
 import YouthChildren from './pages/YouthChildren.tsx'
 
-// Admin Pages - Temporarily disabled for build
-// import AdminLogin from './pages/admin/Login.tsx'
-// import AdminDashboard from './pages/admin/Dashboard.tsx'
-// import SermonManagement from './pages/admin/SermonManagement.tsx'
-// import SermonSeriesForm from './pages/admin/SermonSeriesForm.tsx'
-// import SermonList from './pages/admin/SermonList.tsx'
-// import SermonForm from './pages/admin/SermonForm.tsx'
-// import EventsManagement from './pages/admin/EventsManagement.tsx'
-// import EventForm from './pages/admin/EventForm.tsx'
-// import Settings from './pages/admin/Settings.tsx'
-// import ContentManagement from './pages/admin/ContentManagement.tsx'
-// import AboutContentEditor from './pages/admin/AboutContentEditor.tsx'
-// import MinistriesEditor from './pages/admin/MinistriesEditor.tsx'
-// import HomeEditor from './pages/admin/HomeEditor.tsx'
+// Admin Pages
+import AdminLogin from './pages/admin/Login.tsx'
+import AdminDashboard from './pages/admin/Dashboard.tsx'
+import SermonManagement from './pages/admin/SermonManagement.tsx'
+import SermonSeriesForm from './pages/admin/SermonSeriesForm.tsx'
+import SermonList from './pages/admin/SermonList.tsx'
+import SermonForm from './pages/admin/SermonForm.tsx'
+import EventsManagement from './pages/admin/EventsManagement.tsx'
+import EventForm from './pages/admin/EventForm.tsx'
+import Settings from './pages/admin/Settings.tsx'
+import ContentManagement from './pages/admin/ContentManagement.tsx'
+import AboutContentEditor from './pages/admin/AboutContentEditor.tsx'
+import MinistriesEditor from './pages/admin/MinistriesEditor.tsx'
+import HomeEditor from './pages/admin/HomeEditor.tsx'
 
 // Types
 import type { AppProps } from './types/index.ts'
@@ -43,8 +43,8 @@ const App: React.FC<AppProps> = () => {
   return (
     <Router>
       <Routes>
-        {/* Admin Routes (No Header/Footer) - Temporarily disabled for build */}
-        {/* <Route path="/admin/login" element={<AdminLogin />} />
+        {/* Admin Routes (No Header/Footer) */}
+        <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
         <Route path="/admin/sermons" element={<ProtectedRoute><SermonManagement /></ProtectedRoute>} />
         <Route path="/admin/sermons/series/new" element={<ProtectedRoute><SermonSeriesForm /></ProtectedRoute>} />
@@ -59,7 +59,7 @@ const App: React.FC<AppProps> = () => {
         <Route path="/admin/settings/about" element={<ProtectedRoute><AboutContentEditor /></ProtectedRoute>} />
         <Route path="/admin/ministries" element={<ProtectedRoute><MinistriesEditor /></ProtectedRoute>} />
         <Route path="/admin/home" element={<ProtectedRoute><HomeEditor /></ProtectedRoute>} />
-        <Route path="/admin/content" element={<ProtectedRoute><ContentManagement /></ProtectedRoute>} /> */}
+        <Route path="/admin/content" element={<ProtectedRoute><ContentManagement /></ProtectedRoute>} />
 
         {/* Public Routes (With Header/Footer) */}
         <Route path="*" element={

@@ -107,7 +107,9 @@ export interface Database {
           audio_url?: string
           thumbnail_url?: string
           duration?: string
-          series?: string
+          series_id?: string
+          series_order?: number
+          is_active?: boolean
           tags?: string[]
           created_at: string
           updated_at: string
@@ -117,12 +119,14 @@ export interface Database {
           title: string
           speaker: string
           date: string
-          description: string
+          description?: string
           video_url?: string
           audio_url?: string
           thumbnail_url?: string
           duration?: string
-          series?: string
+          series_id?: string
+          series_order?: number
+          is_active?: boolean
           tags?: string[]
           created_at?: string
           updated_at?: string
@@ -137,8 +141,51 @@ export interface Database {
           audio_url?: string
           thumbnail_url?: string
           duration?: string
-          series?: string
+          series_id?: string
+          series_order?: number
+          is_active?: boolean
           tags?: string[]
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      sermon_series: {
+        Row: {
+          id: string
+          name: string
+          description?: string
+          image_url?: string
+          speaker?: string
+          start_date?: string
+          end_date?: string
+          is_active?: boolean
+          order_index?: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          description?: string
+          image_url?: string
+          speaker?: string
+          start_date?: string
+          end_date?: string
+          is_active?: boolean
+          order_index?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          description?: string
+          image_url?: string
+          speaker?: string
+          start_date?: string
+          end_date?: string
+          is_active?: boolean
+          order_index?: number
           created_at?: string
           updated_at?: string
         }
