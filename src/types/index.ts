@@ -205,6 +205,107 @@ export interface Database {
           updated_at?: string
         }
       }
+      church_settings: {
+        Row: {
+          id: string
+          setting_key: string
+          setting_value: string
+          setting_type: string
+          category: string
+          label: string
+          description: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          setting_key: string
+          setting_value: string
+          setting_type?: string
+          category?: string
+          label: string
+          description?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          setting_key?: string
+          setting_value?: string
+          setting_type?: string
+          category?: string
+          label?: string
+          description?: string
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      home_content: {
+        Row: {
+          id: string
+          main_title: string
+          subtitle: string
+          background_image_url: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          main_title: string
+          subtitle: string
+          background_image_url: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          main_title?: string
+          subtitle?: string
+          background_image_url?: string
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      about_content: {
+        Row: {
+          id: string
+          content: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          content: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          content?: string
+          created_at?: string
+          updated_at?: string
+        }
+      }
+      ministries_content: {
+        Row: {
+          id: string
+          content: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          content: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          content?: string
+          created_at?: string
+          updated_at?: string
+        }
+      }
     }
   }
 }
