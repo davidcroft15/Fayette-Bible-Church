@@ -1,10 +1,22 @@
 import React, { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronUp } from 'lucide-react'
 
 const ScrollToTop: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false)
+  const location = useLocation()
 
+  // Auto scroll to top on route change
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: 'smooth'
+    })
+  }, [location.pathname])
+
+  // Show/hide scroll to top button based on scroll position
   useEffect(() => {
     const toggleVisibility = () => {
       if (window.pageYOffset > 300) {
